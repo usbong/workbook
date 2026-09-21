@@ -7,7 +7,7 @@
   @company: USBONG
   @author: SYSON, MICHAEL B.
   @date created: 20200522
-  @date updated: 20260907; from 20260905
+  @date updated: 20260921; from 20260907
   
   Input:
   1) Expenses Template (.csv file)
@@ -444,6 +444,33 @@
 							border-radius: 2px;
 							color: #000000;
 						}						
+
+						button.buttonLoadFile, .buttonSaveFile
+						{
+							margin: 0;
+							padding-left: 0.25em;
+							padding-right: 0.25em;
+							padding-bottom: 0.25em;
+
+							font-size: 12pt;
+
+							border: 1px solid transparent; /*#ab9c7d;*/	
+							background-color: transparent;
+						}						
+
+						button.buttonLoadFile:hover, buttonSaveFile:hover
+						{
+							margin: 0;
+							padding-left: 0.25em;
+							padding-right: 0.25em;
+							padding-bottom: 0.25em;
+
+							font-size: 12pt;
+
+							border: 1px solid #ab9c7d;	
+							/*background-color: #000000;*/
+						}						
+
     /**/
     </style>
     <title>
@@ -459,6 +486,12 @@
 		const QTY_COLUMN=5;
 		const AMT_PAID_COLUMN=6;
 		
+		//added by Mike, 20260921
+		const ITEM_NAME_COLUMN=3;
+		const VENUE_COLUMN=7;
+		const DETAILS_COLUMN=8;
+
+		
 		const COLUMN_COUNT_MAX=8;
 		const ROW_COUNT_MAX=11;
 		
@@ -467,14 +500,137 @@
 		var iCurrTab=WORKBOOK_TAB;
 
 		var bIsActionKeyShiftPressed=false;
+		
+		//reference: Google AI Overview
+		function processLoadFile() {
+			const myFileInput = document.getElementById('fileInput');
+			myFileInput.click();
+		}
+		
+		function updateWorkbook(contents) {
+			var iWeekCountMax = document.getElementById("weekCountMaxId").value;	
+
+			//var fColumnDateWidthMax=0;
+			const iItemCountMax=10;
+			const iColumnCountMax=9;
 			
+			var finalOutput=[]; //will be double array
+
+			iCurrTab=WORKBOOK_TAB;
+
+			contents=contents.replaceAll("\n,","");
+			
+			const inputArray = contents.split(",");
+			
+			//alert(contents);
+			
+			for (iWeekCount=1; iWeekCount<iWeekCountMax; iWeekCount++) {
+				////var tableWeeklyExpensesReport = document.getElementById("tableWeeklyExpensesReportId"+iWeekCount);
+
+				var columnStartDate = document.getElementById("columnStartDateId"+iWeekCount);
+				var columnEndDate = document.getElementById("columnEndDateId"+iWeekCount);
+
+				//var weeklyOutput=[];
+				
+				for (iItemRowCount=1; iItemRowCount<=iItemCountMax; iItemRowCount++) {
+
+					var itemNameCell = document.getElementById("cellInputId"+iWeekCount+"-"+iItemRowCount+"-"+ITEM_NAME_COLUMN);
+
+					var feeCell = document.getElementById("cellInputId"+iWeekCount+"-"+iItemRowCount+"-"+FEE_COLUMN);
+					
+					var qtyCell = document.getElementById("cellInputId"+iWeekCount+"-"+iItemRowCount+"-"+QTY_COLUMN);
+					
+					var amtPaidCell = document.getElementById("cellInputId"+iWeekCount+"-"+iItemRowCount+"-"+AMT_PAID_COLUMN);
+					
+					var venueCell = document.getElementById("cellInputId"+iWeekCount+"-"+iItemRowCount+"-"+VENUE_COLUMN);
+					
+					var detailsCell = document.getElementById("cellInputId"+iWeekCount+"-"+iItemRowCount+"-"+DETAILS_COLUMN);
+					
+					//alert(itemNameCell.value);
+
+					//weeklyOutput.push(columnStartDate.innerHTML,columnEndDate.innerHTML,(iItemRowCount),itemNameCell.value,feeCell.value,qtyCell.value,amtPaidCell.value,venueCell.value,detailsCell.value,"\n");
+					
+					itemNameCell.value=inputArray[(iWeekCount-1)*iColumnCountMax*iItemCountMax+(iItemRowCount-1)*iColumnCountMax+ITEM_NAME_COLUMN];
+					
+					feeCell.value=inputArray[(iWeekCount-1)*iColumnCountMax*iItemCountMax+(iItemRowCount-1)*iColumnCountMax+FEE_COLUMN];
+					
+					qtyCell.value=inputArray[(iWeekCount-1)*iColumnCountMax*iItemCountMax+(iItemRowCount-1)*iColumnCountMax+QTY_COLUMN];
+					
+					amtPaidCell.value=inputArray[(iWeekCount-1)*iColumnCountMax*iItemCountMax+(iItemRowCount-1)*iColumnCountMax+AMT_PAID_COLUMN];
+					
+					venueCell.value=inputArray[(iWeekCount-1)*iColumnCountMax*iItemCountMax+(iItemRowCount-1)*iColumnCountMax+VENUE_COLUMN];
+					
+					detailsCell.value=inputArray[(iWeekCount-1)*iColumnCountMax*iItemCountMax+(iItemRowCount-1)*iColumnCountMax+DETAILS_COLUMN];
+					
+					//alert(inputArray[ITEM_NAME_COLUMN]);
+					//alert(inputArray[(iWeekCount-1)*iColumnCountMax+ITEM_NAME_COLUMN]);
+					//alert(inputArray[12]);
+
+					//alert(inputArray[(iWeekCount-1)*iColumnCountMax+(iItemRowCount-1)*iColumnCountMax+ITEM_NAME_COLUMN]);
+					//alert(inputArray[(iWeekCount-1)*iColumnCountMax*iItemCountMax+(iItemRowCount-1)*iColumnCountMax+ITEM_NAME_COLUMN]);
+					
+					//alert(inputArray[(iWeekCount-1)*iColumnCountMax*iItemCountMax+(iItemRowCount-1)*iColumnCountMax+ITEM_NAME_COLUMN]);
+				}
+			}
+			
+
+			processWorkbook();
+			
+			for (iWeekCount=1; iWeekCount<iWeekCountMax; iWeekCount++) {
+				for (iRowCount=1; iRowCount<ROW_COUNT_MAX; iRowCount++) {
+					for (iColumnCount=1; iColumnCount<COLUMN_COUNT_MAX; iColumnCount++) {
+						processCellInput(iWeekCount, iRowCount, iColumnCount);
+					}
+				}
+			}			
+		}
+
+		//reference: Google AI Overview
+		function processSaveFile() {
+/*
+		// Example usage for text files:
+		saveFileLocally("Hello, world!", "my-notes.txt", "text/plain");
+
+		// Example usage for JSON data:
+		const data = { name: "Alex", score: 100 };
+		saveFileLocally(JSON.stringify(data, null, 2), "savegame.json", "application/json");
+*/		
+
+		  //saveFileLocally(convertWorkbookToCSVFile().toString(), "workbook.csv", "text/plain");
+		  
+		  saveFileLocally(convertWorkbookToCSVFile().toString().replaceAll("\n,","\n"), "workbook.csv", "text/plain");
+		}
+		
 		function onLoad() {
 			bIsActionKeyShiftPressed=false;
 			
 			var iWeekCountMax = document.getElementById("weekCountMaxId").value;				
 			
 			//alert(iWeekCountMax);
+
+			document.getElementById('fileInput').addEventListener('change', function(event) {
+			  const file = event.target.files[0]; // Get the selected file
+			  if (!file) return;
+
+			  const reader = new FileReader();
+			  
+			  // Define what happens once the file is loaded
+			  reader.onload = function(e) {
+				const contents = e.target.result;
+				
+				//console.log("File content:", contents);
+				
+				//alert(contents);
+				
+				updateWorkbook(contents);
+				
+			  };
+
+			  // Read the file as text
+			  reader.readAsText(file); 
+			});
 			
+
 			//added by Mike, 20260904
 			processWorkbook();
 			
@@ -898,9 +1054,99 @@
 				columnEndDate.style.width=fColumnDateWidthMax+"px"; //100+"px";
 			}
 		}
+
+		//added by Mike, 20260921
+		//const data = { name: "Alex", score: 100 };
+		function convertWorkbookToJSONFile() {
+		}
+
+		function convertWorkbookToCSVFile() {		
+			//var tableSummaryReport = document.getElementById("tableSummaryReportId");
+			var iWeekCountMax = document.getElementById("weekCountMaxId").value;	
+
+			var fColumnDateWidthMax=0;
+
+			//var iColumnTotalMax=7; //from column # to column DETAILS
+			
+			const iItemCountMax=10;
+			
+			//var output[iWeekCountMax][iColumnTotalMax];
+			var finalOutput=[]; //will be double array
+
+			iCurrTab=WORKBOOK_TAB;
+			
+			for (iWeekCount=1; iWeekCount<iWeekCountMax; iWeekCount++) {
+				////var tableWeeklyExpensesReport = document.getElementById("tableWeeklyExpensesReportId"+iWeekCount);
+
+				var columnStartDate = document.getElementById("columnStartDateId"+iWeekCount);
+				var columnEndDate = document.getElementById("columnEndDateId"+iWeekCount);
+
+				var weeklyOutput=[];
+				
+				for (iItemRowCount=1; iItemRowCount<=iItemCountMax; iItemRowCount++) {
+
+					//var cellInput = document.getElementById("cellInputId"+iWeekCount+"-"+iItemRowCount+"-"+iColumnCount);			
+
+					var itemNameCell = document.getElementById("cellInputId"+iWeekCount+"-"+iItemRowCount+"-"+ITEM_NAME_COLUMN);
+
+					var feeCell = document.getElementById("cellInputId"+iWeekCount+"-"+iItemRowCount+"-"+FEE_COLUMN);
+					
+					var qtyCell = document.getElementById("cellInputId"+iWeekCount+"-"+iItemRowCount+"-"+QTY_COLUMN);
+					
+					var amtPaidCell = document.getElementById("cellInputId"+iWeekCount+"-"+iItemRowCount+"-"+AMT_PAID_COLUMN);
+					
+					var venueCell = document.getElementById("cellInputId"+iWeekCount+"-"+iItemRowCount+"-"+VENUE_COLUMN);
+					
+					var detailsCell = document.getElementById("cellInputId"+iWeekCount+"-"+iItemRowCount+"-"+DETAILS_COLUMN);
+					
+					//alert(itemNameCell.value);
+
+					weeklyOutput.push(columnStartDate.innerHTML,columnEndDate.innerHTML,(iItemRowCount),itemNameCell.value,feeCell.value,qtyCell.value,amtPaidCell.value,venueCell.value,detailsCell.value,"\n");
+				}
+
+				finalOutput.push(weeklyOutput);
+			}
+
+			//alert(finalOutput);
+			
+			return finalOutput;
+		}		
+
+		//added by Mike, 20260921
+		//reference: Google AI Overview; Envato Tuts+;
+		function saveFileLocally(content, fileName, contentType) {
+			// 1. Create a Blob with the data and set the content type (e.g., 'text/plain')
+			const blob = new Blob([content], { type: contentType });
+			
+			// 2. Create a temporary, hidden anchor element
+			const link = document.createElement("a");
+			
+			// 3. Generate a temporary URL that points to the Blob
+			link.href = URL.createObjectURL(blob);
+			
+			// 4. Set the default file name for the download
+			link.download = fileName;
+			
+			// 5. Append to the DOM (required for Firefox compatibility)
+			document.body.appendChild(link);
+			
+			// 6. Programmatically trigger the click event to start the download
+			link.click();
+			
+			// 7. Clean up by removing the element and revoking the Object URL
+			document.body.removeChild(link);
+			URL.revokeObjectURL(link.href);
+		}
+		
 	  </script>
   <body onload="onLoad();">
-  <h3>Weekly Expenses Report | <button class="buttonSummary" onclick="processSummary();">Summary</button> <button class="buttonWorkbook" onclick="processWorkbook();">Workbook</button></h3>
+  <h3>Weekly Expenses Report | <button id="loadButtonId" class="buttonLoadFile" onclick="processLoadFile();">📂</button><button id="saveButtonId" class="buttonLoadFile" onclick="processSaveFile();">💾</button> <button class="buttonSummary" onclick="processSummary();">Summary</button> <button class="buttonWorkbook" onclick="processWorkbook();">Workbook</button></h3>
+
+
+	
+
+	<input id="fileInput" type="file" accept=".csv" hidden>
+
     
 <?php
 	//------------------------------------
